@@ -1,6 +1,6 @@
-import * as vscode from 'vscode';
+import * as vscode from "vscode";
 
-const QUOTES = new Set(['"', "'", '`']);
+const QUOTES = new Set(['"', "'", "`"]);
 
 export interface PathText {
   value: string;
@@ -9,7 +9,7 @@ export interface PathText {
 
 export function getPathText(
   document: vscode.TextDocument,
-  position: vscode.Position
+  position: vscode.Position,
 ): PathText | undefined {
   const line = document.lineAt(position.line).text;
   const beforeCursor = line.slice(0, position.character);
@@ -21,7 +21,7 @@ export function getPathText(
 
   const value = beforeCursor.slice(quoteIndex + 1);
 
-  if (value.includes('${')) {
+  if (value.includes("${")) {
     return undefined;
   }
 
@@ -31,8 +31,8 @@ export function getPathText(
       position.line,
       quoteIndex + 1,
       position.line,
-      position.character
-    )
+      position.character,
+    ),
   };
 }
 
@@ -53,7 +53,7 @@ function isEscaped(text: string, index: number): boolean {
 
   for (
     let cursor = index - 1;
-    cursor >= 0 && text[cursor] === '\\';
+    cursor >= 0 && text[cursor] === "\\";
     cursor -= 1
   ) {
     slashCount += 1;

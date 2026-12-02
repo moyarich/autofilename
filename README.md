@@ -20,7 +20,7 @@ Open the Extensions view and search for **AutoFilename** by `moyarich`, or insta
 For example, start typing:
 
 ```ts
-import logo from './assets/'
+import logo from "./assets/";
 ```
 
 AutoFilename suggests files and folders inside the `assets` directory relative to your current file.
@@ -113,22 +113,22 @@ Ordinary quoted paths keep their file extensions, even when extension trimming i
 
 Open VS Code Settings and search for **AutoFilename**, or edit `settings.json` directly. Settings apply without reloading the extension and can be configured per workspace folder.
 
-| Setting (prefix: `autofilename.`) | Default | Description |
-| --- | --- | --- |
-| `enabled` | `true` | Enable path suggestions. |
-| `languages.include` | `["*"]` | Enable suggestions in these VS Code language IDs. |
-| `languages.exclude` | `[]` | Disable suggestions in these language IDs. |
-| `files.include` | `["*"]` | Enable suggestions in editor documents matching these filename patterns. |
-| `files.exclude` | `[]` | Disable suggestions in editor documents matching these filename patterns. |
-| `extensions.trim` | `["js", "jsx", "ts", "tsx"]` | Omit these extensions from JavaScript and TypeScript module specifiers. |
-| `mappings` | `{}` | Map typed prefixes to workspace-relative directories. |
-| `webRoot` | `""` | Resolve leading-slash paths from this workspace directory. |
-| `suggestOnQuote` | `false` | Request suggestions immediately after typing a quote. |
-| `showHiddenFiles` | `false` | Include dotfiles and hidden directories. |
-| `respectFilesExclude` | `true` | Respect supported VS Code file exclusion patterns. |
-| `foldersFirst` | `true` | Sort folders before files. |
-| `autoSlashAfterDirectory` | `true` | Insert a trailing slash after selecting a folder. |
-| `autoTriggerNextSuggestion` | `true` | Continue suggesting after inserting a directory slash. |
+| Setting (prefix: `autofilename.`) | Default                      | Description                                                               |
+| --------------------------------- | ---------------------------- | ------------------------------------------------------------------------- |
+| `enabled`                         | `true`                       | Enable path suggestions.                                                  |
+| `languages.include`               | `["*"]`                      | Enable suggestions in these VS Code language IDs.                         |
+| `languages.exclude`               | `[]`                         | Disable suggestions in these language IDs.                                |
+| `files.include`                   | `["*"]`                      | Enable suggestions in editor documents matching these filename patterns.  |
+| `files.exclude`                   | `[]`                         | Disable suggestions in editor documents matching these filename patterns. |
+| `extensions.trim`                 | `["js", "jsx", "ts", "tsx"]` | Omit these extensions from JavaScript and TypeScript module specifiers.   |
+| `mappings`                        | `{}`                         | Map typed prefixes to workspace-relative directories.                     |
+| `webRoot`                         | `""`                         | Resolve leading-slash paths from this workspace directory.                |
+| `suggestOnQuote`                  | `false`                      | Request suggestions immediately after typing a quote.                     |
+| `showHiddenFiles`                 | `false`                      | Include dotfiles and hidden directories.                                  |
+| `respectFilesExclude`             | `true`                       | Respect supported VS Code file exclusion patterns.                        |
+| `foldersFirst`                    | `true`                       | Sort folders before files.                                                |
+| `autoSlashAfterDirectory`         | `true`                       | Insert a trailing slash after selecting a folder.                         |
+| `autoTriggerNextSuggestion`       | `true`                       | Continue suggesting after inserting a directory slash.                    |
 
 The older `insertTrailingSlash` and `continueAfterFolder` settings are also present; prefer the corresponding `autoSlashAfterDirectory` and `autoTriggerNextSuggestion` settings above.
 

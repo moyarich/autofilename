@@ -1,5 +1,5 @@
-import * as vscode from 'vscode';
-import { parse } from 'jsonc-parser';
+import * as vscode from "vscode";
+import { parse } from "jsonc-parser";
 
 interface ProjectConfig {
   baseUrl?: string;
@@ -13,7 +13,7 @@ export interface AliasResolution {
 
 export async function resolveAlias(
   document: vscode.TextDocument,
-  value: string
+  value: string,
 ): Promise<AliasResolution | undefined> {
   const workspaceFolder = vscode.workspace.getWorkspaceFolder(document.uri);
 
@@ -23,7 +23,7 @@ export async function resolveAlias(
 
   const configUri = await findNearestProjectConfig(
     document.uri,
-    workspaceFolder.uri
+    workspaceFolder.uri,
   );
 
   if (!configUri) {
@@ -38,7 +38,10 @@ export async function resolveAlias(
 
   const configDirectory = parentUri(configUri);
   const baseUri = config.baseUrl
-    ? vscode.Uri.joinPath(configDirectory, normalizeRelativePath(config.baseUrl))
+    ? vscode.Uri.joinPath(
+        configDirectory,
+        normalizeRelativePath(config.baseUrl),
+      )
     : configDirectory;
 
   for (const [pattern, targets] of Object.entries(config.paths)) {
@@ -56,7 +59,7 @@ export async function resolveAlias(
 
     return {
       target: vscode.Uri.joinPath(baseUri, normalizeRelativePath(resolved)),
-      trailingSlash: /[/\\]$/.test(value)
+      trailingSlash: /[/\\]$/.test(value),
     };
   }
 
@@ -65,12 +68,12 @@ export async function resolveAlias(
 
 async function findNearestProjectConfig(
   documentUri: vscode.Uri,
-  workspaceUri: vscode.Uri
+  workspaceUri: vscode.Uri,
 ): Promise<vscode.Uri | undefined> {
   let directory = parentUri(documentUri);
 
   while (isWithinWorkspace(directory, workspaceUri)) {
-    for (const name of ['tsconfig.json', 'jsconfig.json']) {
+    for (const name of ["tsconfig.json", "jsconfig.json"]) {
       const candidate = vscode.Uri.joinPath(directory, name);
 
       if (await exists(candidate)) {
@@ -91,13 +94,13 @@ async function findNearestProjectConfig(
 async function readProjectConfig(uri: vscode.Uri): Promise<ProjectConfig> {
   try {
     const bytes = await vscode.workspace.fs.readFile(uri);
-    const json = parse(new TextDecoder('utf-8').decode(bytes)) as {
+    const json = parse(new TextDecoder("utf-8").decode(bytes)) as {
       compilerOptions?: ProjectConfig;
     };
 
     return {
       baseUrl: json?.compilerOptions?.baseUrl,
-      paths: json?.compilerOptions?.paths
+      paths: json?.compilerOptions?.paths,
     };
   } catch {
     return {};
@@ -107,9 +110,9 @@ async function readProjectConfig(uri: vscode.Uri): Promise<ProjectConfig> {
 function resolveAliasPattern(
   aliasPattern: string,
   targetPattern: string,
-  value: string
+  value: string,
 ): string | undefined {
-  const starIndex = aliasPattern.indexOf('*');
+  const starIndex = aliasPattern.indexOf("*");
 
   if (starIndex < 0) {
     if (value === aliasPattern) {
@@ -117,7 +120,7 @@ function resolveAliasPattern(
     }
 
     if (value.startsWith(`${aliasPattern}/`)) {
-      return `${targetPattern.replace(/\/$/, '')}/${value.slice(aliasPattern.length + 1)}`;
+      return `${targetPattern.replace(/\/$/, "")}/${value.slice(aliasPattern.length + 1)}`;
     }
 
     return undefined;
@@ -132,20 +135,19 @@ function resolveAliasPattern(
 
   const afterPrefix = value.slice(prefix.length);
   const suffixIndex = suffix ? afterPrefix.indexOf(suffix) : -1;
-  const wildcard = suffixIndex >= 0
-    ? afterPrefix.slice(0, suffixIndex)
-    : afterPrefix;
+  const wildcard =
+    suffixIndex >= 0 ? afterPrefix.slice(0, suffixIndex) : afterPrefix;
 
-  return targetPattern.replace('*', wildcard);
+  return targetPattern.replace("*", wildcard);
 }
 
 function normalizeRelativePath(value: string): string {
-  return value.replace(/^\.\//, '').replace(/\\/g, '/');
+  return value.replace(/^\.\//, "").replace(/\\/g, "/");
 }
 
 function parentUri(uri: vscode.Uri): vscode.Uri {
-  const index = uri.path.lastIndexOf('/');
-  return uri.with({ path: index > 0 ? uri.path.slice(0, index) : '/' });
+  const index = uri.path.lastIndexOf("/");
+  return uri.with({ path: index > 0 ? uri.path.slice(0, index) : "/" });
 }
 
 function isWithinWorkspace(uri: vscode.Uri, workspaceUri: vscode.Uri): boolean {
