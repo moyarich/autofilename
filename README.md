@@ -49,7 +49,6 @@ The language settings use VS Code language identifiers, not file extensions. You
 
 Settings are read for the active document URI on every completion request, so changes take effect without reloading the extension and folder-specific settings work in multi-root workspaces.
 
-
 ## Alias example
 
 ```json
@@ -68,7 +67,7 @@ Settings are read for the active document URI on every completion request, so ch
 Typing:
 
 ```ts
-import logo from '@/assets/'
+import logo from "@/assets/";
 ```
 
 completes from `src/assets`.

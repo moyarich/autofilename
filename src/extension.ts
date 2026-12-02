@@ -1,5 +1,5 @@
-import * as vscode from 'vscode';
-import { createPathCompletionProvider } from './utils/createPathCompletionProvider';
+import * as vscode from "vscode";
+import { createPathCompletionProvider } from "./utils/createPathCompletionProvider";
 
 export function activate(context: vscode.ExtensionContext): void {
   registerPathCompletions(context);
@@ -7,13 +7,13 @@ export function activate(context: vscode.ExtensionContext): void {
 
 function registerPathCompletions(context: vscode.ExtensionContext): void {
   const disposable = vscode.languages.registerCompletionItemProvider(
-    { language: '*' },
+    { language: "*" },
     createPathCompletionProvider(),
     '"',
     "'",
-    '`',
-    '/',
-    '\\'
+    "`",
+    "/",
+    "\\",
   );
 
   context.subscriptions.push(disposable);

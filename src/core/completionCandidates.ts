@@ -1,6 +1,6 @@
 export const FileEntryType = {
   File: 1,
-  Directory: 2
+  Directory: 2,
 } as const;
 
 export interface CompletionEntry {
@@ -30,7 +30,7 @@ export interface DirectoryReader<TUri> {
 export async function getCompletionCandidates<TUri>(
   reader: DirectoryReader<TUri>,
   directory: TUri,
-  options: CompletionCandidateOptions
+  options: CompletionCandidateOptions,
 ): Promise<CompletionCandidate[]> {
   let entries: readonly CompletionEntry[];
 
@@ -41,13 +41,13 @@ export async function getCompletionCandidates<TUri>(
   }
 
   return entries
-    .filter(entry => options.showHiddenFiles || !entry.name.startsWith('.'))
-    .filter(entry => !options.excludedNames?.has(entry.name))
-    .filter(entry =>
-      entry.name.toLowerCase().startsWith(options.prefix.toLowerCase())
+    .filter((entry) => options.showHiddenFiles || !entry.name.startsWith("."))
+    .filter((entry) => !options.excludedNames?.has(entry.name))
+    .filter((entry) =>
+      entry.name.toLowerCase().startsWith(options.prefix.toLowerCase()),
     )
     .sort((left, right) => compareEntries(left, right, options.foldersFirst))
-    .map(entry => {
+    .map((entry) => {
       const isDirectory = Boolean(entry.type & FileEntryType.Directory);
       return {
         name: entry.name,
@@ -56,13 +56,13 @@ export async function getCompletionCandidates<TUri>(
           ? options.insertTrailingSlash
             ? `${entry.name}/`
             : entry.name
-          : trimExtension(entry.name, options.trimExtensions)
+          : trimExtension(entry.name, options.trimExtensions),
       };
     });
 }
 
 function trimExtension(name: string, extensions: ReadonlySet<string>): string {
-  const lastDot = name.lastIndexOf('.');
+  const lastDot = name.lastIndexOf(".");
 
   if (lastDot <= 0) {
     return name;
@@ -75,7 +75,7 @@ function trimExtension(name: string, extensions: ReadonlySet<string>): string {
 function compareEntries(
   left: CompletionEntry,
   right: CompletionEntry,
-  foldersFirst: boolean
+  foldersFirst: boolean,
 ): number {
   const leftDirectory = Boolean(left.type & FileEntryType.Directory);
   const rightDirectory = Boolean(right.type & FileEntryType.Directory);
