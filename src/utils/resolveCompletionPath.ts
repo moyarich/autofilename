@@ -21,7 +21,7 @@ export async function resolveCompletionPath(
         path.includes('${') ? undefined : vscode.Uri.joinPath(workspaceFolder.uri, path)
       );
       if (!root) continue;
-      const suffix = value.slice(prefix.length).replace(/^\\//, '');
+      const suffix = value.slice(prefix.length).replace(/^\//, '');
       return splitValue(root, suffix);
     }
   }
