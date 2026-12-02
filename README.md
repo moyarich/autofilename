@@ -1,60 +1,51 @@
 # AutoFilename
 
-File and folder path completion for VS Code.
+File and folder path suggestions as you type in VS Code.
+
+Stop switching to the Explorer to look up filenames. AutoFilename helps you complete relative paths, project aliases, and web-root paths directly in your editor, including in imports, JSON configuration, and ordinary quoted strings.
+
+## Installation
+
+AutoFilename requires VS Code 1.95 or later.
+
+Open the Extensions view and search for **AutoFilename** by `moyarich`, or install a published VSIX from [GitHub Releases](https://github.com/moyarich/autofilename/releases) using **Extensions: Install from VSIX...** in the Command Palette.
+
+## Getting started
+
+1. Open a saved file in VS Code.
+2. Start typing a path inside single quotes, double quotes, or backticks.
+3. Type `./` or `../` to see matching files and folders.
+4. Select a suggestion to insert the filename or continue into a folder.
+
+For example, start typing:
+
+```ts
+import logo from './assets/'
+```
+
+AutoFilename suggests files and folders inside the `assets` directory relative to your current file.
+
+You can also request suggestions manually with **Trigger Suggest** (usually Ctrl+Space). Suggestions appear automatically after path separators; suggestions immediately after opening quotes are optional.
 
 ## Features
 
-- Completes relative file and folder paths from the current document.
-- Defaults to all file types and all VS Code language IDs.
-- Lets users include or exclude languages and file-name patterns.
-- Works inside quoted strings in JavaScript, TypeScript, JSON, JSONC, and other file-backed VS Code documents.
-- Reads `compilerOptions.baseUrl` and `compilerOptions.paths` from the nearest `tsconfig.json` or `jsconfig.json`.
-- Supports common aliases such as `@/* -> src/*`.
-- Supports exact aliases such as `utils -> src/utils/index.js`.
-- Can resolve leading `/` paths from a configurable web root instead of the computer filesystem root.
-- Uses VS Code's workspace filesystem API, so completion does not scan the user's home directory or enumerate every language at activation time.
+- Relative file and folder paths in any enabled language.
+- TypeScript and JavaScript project aliases from `tsconfig.json` and `jsconfig.json`.
+- Custom path mappings and configurable web-root paths.
+- Quoted paths in JSON, JSONC, and other saved documents.
+- Folder-first suggestions, automatic directory slashes, and continued completion.
+- Configurable extension trimming for JavaScript and TypeScript module imports.
+- Hidden-file controls and support for common VS Code `files.exclude` patterns.
+- VS Code Desktop, Web, remote, and virtual workspaces with a compatible filesystem provider.
 
-## Customization
+## Path examples
 
-AutoFilename is enabled for all file types and all languages by default:
+### Project aliases
 
-```json
-{
-  "autofilename.languages.include": ["*"],
-  "autofilename.files.include": ["*"]
-}
-```
-
-Users can narrow or customize behavior:
+If your project has aliases in its nearest `tsconfig.json` or `jsconfig.json`, AutoFilename can suggest their target files.
 
 ```json
 {
-  "autofilename.enabled": true,
-  "autofilename.languages.include": ["*"],
-  "autofilename.languages.exclude": ["plaintext"],
-  "autofilename.files.include": ["*"],
-  "autofilename.files.exclude": ["*.lock", "*.min.js"],
-  "autofilename.showHiddenFiles": false,
-  "autofilename.foldersFirst": true,
-  "autofilename.insertTrailingSlash": true,
-  "autofilename.continueAfterFolder": true
-}
-```
-
-Exclusions override inclusions. An empty `autofilename.languages.include` array disables AutoFilename for every language. Unknown language IDs are safe: they only match when VS Code reports that exact ID (or when `"*"` is included).
-
-### VS Code language IDs
-
-The language settings use VS Code language identifiers, not file extensions. You can see the active editor's ID by running **Developer: Inspect Editor Tokens and Scopes** from the Command Palette and checking the reported language, or consult VS Code's language identifiers reference.
-
-Settings are read for the active document URI on every completion request, so changes take effect without reloading the extension and folder-specific settings work in multi-root workspaces.
-
-
-## Alias example
-
-```json
-{
-  "include": ["./src/**/*"],
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
@@ -65,17 +56,49 @@ Settings are read for the active document URI on every completion request, so ch
 }
 ```
 
-Typing:
+Typing `@/assets/` inside an import suggests files in `src/assets/`. Exact aliases such as `utils` are also recognized.
 
-```ts
-import logo from '@/assets/'
+The extension reads the nearest project configuration and uses the first target for each alias. Custom mappings take precedence over project aliases.
+
+### Custom mappings
+
+Create your own path shortcuts in VS Code's `settings.json`:
+
+```json
+{
+  "autofilename.mappings": {
+    "@images": "public/images",
+    "@components": "${workspaceFolder}/src/components"
+  }
+}
 ```
 
-completes from `src/assets`.
+Typing `@images/` suggests files from `public/images/` in your workspace. Mappings affect suggestions only; configure your application or bundler separately if it needs to resolve these paths.
 
-## JSON and settings files
+### Web-root paths
 
-Path completion is not restricted to JavaScript or TypeScript. Quoted path values in JSON/JSONC files can use the same relative, alias, and web-root completion.
+For projects that serve static files from `public/`, configure:
+
+```json
+{
+  "autofilename.webRoot": "public"
+}
+```
+
+With this directory structure:
+
+```text
+public/
+  img/
+    logo.png
+  index.html
+```
+
+Typing `"/img/"` suggests `logo.png`. Without a configured web root, leading-slash paths do not resolve to the operating-system root.
+
+### JSON and configuration files
+
+Path completion also works outside import statements:
 
 ```json
 {
@@ -84,73 +107,73 @@ Path completion is not restricted to JavaScript or TypeScript. Quoted path value
 }
 ```
 
-This also covers VS Code configuration files that store file or folder paths as strings.
+Ordinary quoted paths keep their file extensions, even when extension trimming is enabled for module imports.
 
-## Web root
+## Settings
 
-Set `autofilename.webRoot` to a workspace-relative directory:
+Open VS Code Settings and search for **AutoFilename**, or edit `settings.json` directly. Settings apply without reloading the extension and can be configured per workspace folder.
 
-```json
-{
-  "autofilename.webRoot": "public"
-}
-```
+| Setting (prefix: `autofilename.`) | Default | Description |
+| --- | --- | --- |
+| `enabled` | `true` | Enable path suggestions. |
+| `languages.include` | `["*"]` | Enable suggestions in these VS Code language IDs. |
+| `languages.exclude` | `[]` | Disable suggestions in these language IDs. |
+| `files.include` | `["*"]` | Enable suggestions in editor documents matching these filename patterns. |
+| `files.exclude` | `[]` | Disable suggestions in editor documents matching these filename patterns. |
+| `extensions.trim` | `["js", "jsx", "ts", "tsx"]` | Omit these extensions from JavaScript and TypeScript module specifiers. |
+| `mappings` | `{}` | Map typed prefixes to workspace-relative directories. |
+| `webRoot` | `""` | Resolve leading-slash paths from this workspace directory. |
+| `suggestOnQuote` | `false` | Request suggestions immediately after typing a quote. |
+| `showHiddenFiles` | `false` | Include dotfiles and hidden directories. |
+| `respectFilesExclude` | `true` | Respect supported VS Code file exclusion patterns. |
+| `foldersFirst` | `true` | Sort folders before files. |
+| `autoSlashAfterDirectory` | `true` | Insert a trailing slash after selecting a folder. |
+| `autoTriggerNextSuggestion` | `true` | Continue suggesting after inserting a directory slash. |
 
-Given:
+The older `insertTrailingSlash` and `continueAfterFolder` settings are also present; prefer the corresponding `autoSlashAfterDirectory` and `autoTriggerNextSuggestion` settings above.
 
-```text
-config/
-public/
-  img/
-    logo.png
-  index.html
-  test.html
-```
+### Customize where suggestions appear
 
-typing `"/"` suggests:
-
-```text
-img/
-index.html
-test.html
-```
-
-If `autofilename.webRoot` is not configured, a leading `/` does not fall back to the operating-system root.
-
-## Extension trimming
-
-`autofilename.extensions.trim` controls which file extensions are omitted from inserted completions.
-
-Default:
-
-```json
-["js", "jsx", "ts", "tsx"]
-```
-
-## Performance
-
-The provider only reads the single directory needed for the current completion request. It does not enumerate all VS Code languages on activation and does not recursively crawl the filesystem.
-
-Automatic completion after typing a quote is disabled by default because quotes occur in many ordinary strings. Path separators still trigger completion automatically, and manual completion still works. To restore quote-triggered suggestions:
+For example, enable AutoFilename only in JavaScript, TypeScript, and JSON documents:
 
 ```json
 {
-  "autofilename.suggestOnQuote": true
+  "autofilename.languages.include": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "json",
+    "jsonc"
+  ],
+  "autofilename.files.exclude": ["*.min.js", "*.lock"]
 }
 ```
 
-## VS Code Desktop and Web
+Exclusions take precedence over inclusions. Use `["*"]` to include every language, or an empty language inclusion array to disable suggestions for all languages. See the [VS Code language identifiers](https://code.visualstudio.com/docs/languages/identifiers) reference for valid IDs.
 
-AutoFilename supports both VS Code Desktop and VS Code Web.
+### Keep file extensions in imports
 
-The extension keeps path resolution URI-first and uses `vscode.workspace.fs` so the same source can run in desktop, browser, remote, and virtual workspace environments when the backing filesystem provider supports directory reads.
+```json
+{
+  "autofilename.extensions.trim": []
+}
+```
 
-Desktop builds use the `main` entry point. Web builds use the `browser` entry point.
+## Troubleshooting
 
-Platform-specific features must fail gracefully when an equivalent capability is unavailable in a web or virtual extension host; they must not disable the rest of AutoFilename.
+**No suggestions?** Check that the document is saved, your cursor is inside a quoted path, AutoFilename is enabled, and the current language and filename are not excluded. Try typing a path separator or manually triggering suggestions.
 
-### Monaco and other web editors
+**Missing files or folders?** Check `autofilename.showHiddenFiles` and VS Code's `files.exclude` settings. To ignore supported Explorer exclusions in suggestions, set `autofilename.respectFilesExclude` to `false`.
 
-The completion candidate engine is editor- and filesystem-agnostic. It accepts a small asynchronous directory-reader interface rather than using Node's `fs` API. The VS Code adapter delegates that interface to `vscode.workspace.fs`.
+**Aliases not working?** Open the containing project folder in VS Code and check the nearest `tsconfig.json` or `jsconfig.json`, including its alias target. For a custom mapping, check the configured workspace-relative path.
 
-A Monaco integration can reuse the same core with its own URI type and directory reader backed by an in-memory filesystem, browser storage, a remote workspace API, or another virtual filesystem. Tests exercise the core with an in-memory virtual filesystem and do not touch the host filesystem.
+**Using VS Code Web or a remote workspace?** Suggestions depend on the workspace filesystem provider supporting directory reads. The extension does not need to recursively index your entire project.
+
+## Feedback
+
+Report bugs or request features on [GitHub Issues](https://github.com/moyarich/autofilename/issues).
+
+## License
+
+See [LICENSE](./LICENSE).
